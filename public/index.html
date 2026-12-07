@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PupilTouch — MacBook Pupil Gaze &amp; Lighting-Aware Touch Demo</title>
+  <meta name="description" content="Camera-based pupil gaze tracking demo that brings hands-free touchscreen-style pointing and dwell-to-tap interaction to MacBooks, with mandatory room lighting baseline and continuous ambient drift monitoring." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & 3-Step Workflow -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </div>
+        <div>
+          <h1>PupilTouch</h1>
+          <div class="brand-sub" id="displayModeLabel">MacBook Pupil-Pointing Demo</div>
+        </div>
+      </div>
+
+      <nav class="step-nav" aria-label="Workflow steps">
+        <button id="navStepBaseline" class="step-btn active" type="button">
+          <span class="step-num">1</span>
+          <span>Lighting Baseline</span>
+        </button>
+        <button id="navStepCalibrate" class="step-btn" type="button" disabled>
+          <span class="step-num">2</span>
+          <span>Calibrate Dots</span>
+        </button>
+        <button id="navStepDemo" class="step-btn" type="button" disabled>
+          <span class="step-num">3</span>
+          <span>Demo Screen</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button id="lightingStatusChip" class="status-chip" type="button" data-state="uncalibrated" title="Click to inspect or re-baseline room lighting">
+          <span class="status-dot"></span>
+          <span id="lightingChipText">Baseline Needed</span>
+        </button>
+        <button id="togglePipBtn" class="btn btn-sm" type="button" disabled>Pupil Monitor</button>
+        <button id="toggleThemeBtn" class="btn btn-sm btn-ghost" type="button" title="Toggle light or dark theme">Theme</button>
+      </div>
+    </header>
+
+    <!-- Continuous Room Lighting Change Alert Banner -->
+    <div id="lightingAlertBanner" class="lighting-banner hidden" role="alert">
+      <div class="lighting-banner-msg">
+        <strong>Room lighting changed:</strong>
+        <span id="lightingAlertReason">Ambient light shifted from your session default.</span>
+      </div>
+      <div class="lighting-banner-actions">
+        <button id="quickRebaselineBtn" class="btn btn-sm btn-primary" type="button">Re-Baseline Lighting Now</button>
+        <button id="alertRecalibrateBtn" class="btn btn-sm" type="button">Re-Baseline + Recalibrate</button>
+        <button id="dismissAlertBtn" class="btn btn-sm btn-ghost" type="button">Later</button>
+      </div>
+    </div>
+
+    <main class="main-stage">
+      <!-- ================================================================
+           STEP 1: Mandatory Startup Camera + Lighting Sensor Baseline
+           ================================================================ -->
+      <section id="viewBaseline" class="baseline-view" aria-label="Camera and lighting baseline setup">
+        <div class="view-header">
+          <div>
+            <h2>Check Camera &amp; Lock Default Room Lighting</h2>
+            <p>Before measuring any calibration dots or gaze movement, PupilTouch probes your camera and light sensors and locks a fresh room lighting default.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="startLiveCameraBtn" class="btn btn-primary" type="button">Enable Webcam</button>
+            <button id="startSimCameraBtn" class="btn" type="button">Use Virtual Camera Simulator</button>
+          </div>
+        </div>
+
+        <div class="reminder-strip" role="note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px; color:var(--accent);">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+          </svg>
+          <div>
+            <strong>Fresh default required every session &amp; whenever room lighting shifts.</strong>
+            Pupil contrast changes when lamps turn on, blinds move, or MacBook display brightness changes. PupilTouch never reuses an old room baseline—it captures a default before measuring and alerts you continuously if ambient light drifts.
+          </div>
+        </div>
+
+        <div class="baseline-grid">
+          <!-- Left Panel: Live Camera / Pupil Alignment Feed -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Optical Camera &amp; Pupil Feed</h3>
+              <span id="cameraSourceBadge" class="mono" style="font-size:12px; color:var(--text-muted);">Standby</span>
+            </div>
+
+            <div class="camera-stage">
+              <canvas id="baselineCanvas" width="320" height="240"></canvas>
+              <div id="cameraEmptyOverlay" class="camera-empty">
+                <div style="font-weight:600; font-size:15px;">Camera not started yet</div>
+                <p id="cameraErrorNote">Click <strong>Enable Webcam</strong> to use your MacBook camera, or try <strong>Virtual Camera Simulator</strong> to test the full pupil &amp; lighting pipeline immediately.</p>
+              </div>
+            </div>
+
+            <div class="camera-toolbar">
+              <div class="nudge-group" aria-label="Adjust eye alignment">
+                <span style="font-size:12px; color:var(--text-muted); margin-right:4px;">Eye Anchor:</span>
+                <button id="nudgeUpBtn" class="btn btn-sm" type="button" title="Shift eye box up">↑</button>
+                <button id="nudgeDownBtn" class="btn btn-sm" type="button" title="Shift eye box down">↓</button>
+                <button id="nudgeLeftBtn" class="btn btn-sm" type="button" title="Shift eye box left">←</button>
+                <button id="nudgeRightBtn" class="btn btn-sm" type="button" title="Shift eye box right">→</button>
+                <button id="resetAnchorBtn" class="btn btn-sm btn-ghost" type="button">Auto</button>
+              </div>
+              <span id="pupilTelemetryText" class="mono" style="font-size:12px; color:var(--text-muted);">Pupils: —</span>
+            </div>
+
+            <!-- Simulator Lighting Switcher (shown in Virtual Camera Mode) -->
+            <div id="simLightingBox" class="hidden" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">
+                Virtual Room Lighting (change anytime to test automatic lighting-shift detection):
+              </div>
+              <div id="simPresetBar" class="sim-presets"></div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Sensor Diagnostics & Default Baseline Lock -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Camera &amp; Ambient Light Diagnostics</h3>
+              <span id="baselineStateTag" class="mono" style="font-size:12px; color:var(--text-muted);">Waiting</span>
+            </div>
+
+            <div class="sensor-list">
+              <div class="sensor-row">
+                <span class="sensor-label">Camera Sensor</span>
+                <span id="diagCamera" class="sensor-value mono">Not connected</span>
+              </div>
+              <div class="sensor-row">
+                <span class="sensor-label">Ambient Light Sensor</span>
+                <span id="diagAls" class="sensor-value mono">Checking…</span>
+              </div>
+              <div class="sensor-row">
+                <span class="sensor-label">Display Touch Support</span>
+                <span id="diagTouch" class="sensor-value mono">Checking…</span>
+              </div>
+              <div class="sensor-row">
+                <span class="sensor-label">Room Brightness</span>
+                <span id="diagLux" class="sensor-value mono">—</span>
+              </div>
+            </div>
+
+            <div class="meter-block">
+              <div class="meter-row">
+                <div class="meter-head">
+                  <span>Face Illumination</span>
+                  <span id="meterLumaVal" class="mono">—</span>
+                </div>
+                <div class="meter-track">
+                  <div id="meterLumaFill" class="meter-fill" style="width:0%"></div>
+                </div>
+              </div>
+
+              <div class="meter-row">
+                <div class="meter-head">
+                  <span>Left / Right Glare Balance</span>
+                  <span id="meterBalanceVal" class="mono">—</span>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-center-mark"></div>
+                  <div id="meterBalanceFill" class="meter-fill" style="width:50%"></div>
+                </div>
+              </div>
+
+              <div class="meter-row">
+                <div class="meter-head">
+                  <span>Eye Contrast Quality</span>
+                  <span id="meterQualityVal" class="mono">—</span>
+                </div>
+                <div class="meter-track">
+                  <div id="meterQualityFill" class="meter-fill" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="lightingAdvisoryBox" class="advisory-box" data-tone="neutral">
+              Start the camera (or Virtual Simulator), center your face inside the oval, and lock your room's default lighting baseline.
+            </div>
+
+            <div class="baseline-action-bar">
+              <div id="baselineProgressWrap" class="progress-bar-wrap hidden">
+                <div id="baselineProgressFill" class="progress-bar-fill"></div>
+              </div>
+              <button id="captureBaselineBtn" class="btn btn-primary" type="button" disabled>
+                Lock Default Room Lighting Baseline
+              </button>
+              <button id="proceedToCalBtn" class="btn hidden" type="button">
+                Continue to Multi-Dot Calibration →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           STEP 2: Multi-Dot Calibration Mode
+           ================================================================ -->
+      <section id="viewCalibrate" class="calibration-view hidden" aria-label="Multi-dot gaze calibration">
+        <div id="calDotLayer" class="cal-dot-layer"></div>
+
+        <!-- Pre-Start & Active Instruction Card -->
+        <div id="calIntroCard" class="cal-hud">
+          <h2>Multi-Dot Pupil Calibration</h2>
+          <p>Look directly at each glowing dot across the screen while keeping your head relaxed. For each dot, PupilTouch records a burst of sub-pixel pupil positions, rejects blinks/outliers, and fits a cross-validated gaze model.</p>
+
+          <div class="cal-options" role="group" aria-label="Calibration dot density">
+            <button class="btn btn-sm cal-layout-opt" data-layout="quick5" type="button">5 Dots (Quick)</button>
+            <button class="btn btn-sm btn-primary cal-layout-opt" data-layout="standard9" type="button">9 Dots (Recommended)</button>
+            <button class="btn btn-sm cal-layout-opt" data-layout="extended13" type="button">13 Dots (Precision)</button>
+          </div>
+
+          <div style="display:flex; justify-content:center; gap:14px; font-size:12.5px; color:var(--text-muted); margin-bottom:16px; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input id="calAutoHoldCheck" type="checkbox" checked />
+              Auto-capture after 0.9s steady look (or click / Spacebar)
+            </label>
+          </div>
+
+          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <button id="startCalRunBtn" class="btn btn-primary" type="button">Start Dot Calibration</button>
+            <button id="skipCalBackBtn" class="btn btn-ghost" type="button">← Lighting Baseline</button>
+          </div>
+        </div>
+
+        <!-- Active Calibration Status Pill -->
+        <div id="calActiveHud" class="cal-hud hidden" style="max-width:380px; padding:14px 18px;">
+          <div style="font-weight:650; font-size:15px; margin-bottom:4px;" id="calProgressTitle">Dot 1 of 9 — Center</div>
+          <p id="calProgressHint" style="margin:0 0 10px;">Look straight at the active dot, then click it or press Spacebar.</p>
+          <div style="display:flex; justify-content:center; gap:8px;">
+            <button id="calCaptureNowBtn" class="btn btn-sm btn-primary" type="button">Measure Dot (Space)</button>
+            <button id="calCancelBtn" class="btn btn-sm btn-ghost" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Calibration Complete Accuracy Report -->
+        <div id="calReportCard" class="cal-hud hidden">
+          <h2>Calibration Ready</h2>
+          <p id="calReportSubtitle">Leave-one-dot-out cross-validation selected the best model for your eyes and current lighting.</p>
+
+          <div class="cal-stats-row">
+            <div class="cal-stat">
+              <div id="repQualityVal" class="cal-stat-val mono">—</div>
+              <div class="cal-stat-lbl">Quality Score</div>
+            </div>
+            <div class="cal-stat">
+              <div id="repErrorVal" class="cal-stat-val mono">—</div>
+              <div class="cal-stat-lbl">Cross-Val Error</div>
+            </div>
+            <div class="cal-stat">
+              <div id="repModelVal" class="cal-stat-val" style="font-size:13px; padding-top:4px;">—</div>
+              <div class="cal-stat-lbl">Fitted Model</div>
+            </div>
+          </div>
+
+          <canvas id="calAccuracyCanvas" class="cal-accuracy-canvas" width="440" height="150"></canvas>
+          <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:14px;">
+            Rings = calibration dots · Filled points = predicted pupil gaze · Shorter lines = higher precision
+          </div>
+
+          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <button id="enterDemoBtn" class="btn btn-primary" type="button">Open Gaze-Touch Demo →</button>
+            <button id="recalibrateBtn" class="btn" type="button">Recalibrate Dots</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           STEP 3: Gaze-Touch Demo Screen (Replace Touchscreen on MacBook)
+           ================================================================ -->
+      <section id="viewDemo" class="demo-view hidden" aria-label="Gaze-touch interactive demo screen">
+        <div class="demo-toolbar">
+          <div class="segmented" role="tablist" aria-label="Demo surface mode">
+            <button id="tabPointCanvas" class="seg-btn active" type="button" role="tab" aria-selected="true">Point &amp; Target Arena</button>
+            <button id="tabTouchControls" class="seg-btn" type="button" role="tab" aria-selected="false">MacBook Touch Controls</button>
+          </div>
+
+          <div class="demo-controls-right">
+            <label title="Hold your gaze on a button to trigger a touch tap">
+              <input id="optDwellTap" type="checkbox" checked />
+              Dwell-to-Tap (<span id="dwellMsLabel" class="mono">750ms</span>)
+            </label>
+            <label title="Show trailing dots behind the moving gaze circle">
+              <input id="optTrail" type="checkbox" checked />
+              Trail
+            </label>
+            <label title="Optional double-blink to fire a touch tap">
+              <input id="optDoubleBlink" type="checkbox" />
+              Double-Blink Tap
+            </label>
+            <label title="When you click directly, gently add a calibration anchor">
+              <input id="optRefineClick" type="checkbox" checked />
+              Refine on Click
+            </label>
+            <label>
+              Smooth
+              <input id="optSmoothing" type="range" min="1" max="10" value="6" style="width:74px;" />
+            </label>
+            <button id="demoRecalBtn" class="btn btn-sm" type="button">Recalibrate</button>
+          </div>
+        </div>
+
+        <div class="demo-stage">
+          <!-- Sub-View A: Free Pointing & Moving Circle Target Arena -->
+          <div id="panelPointCanvas" class="pointer-canvas-stage">
+            <div class="stage-meta-row">
+              <div class="coord-badge">
+                <span>Gaze Point:</span>
+                <strong id="gazeCoordsLabel" class="mono">—</strong>
+                <span>·</span>
+                <span>Hits: <strong id="targetHitsLabel" class="mono">0</strong></span>
+                <span>·</span>
+                <span>Last Tap: <strong id="lastTapLabel" class="mono">—</strong></span>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button id="spawnTargetBtn" class="btn btn-sm" type="button">Next Target</button>
+                <button id="clearMarksBtn" class="btn btn-sm btn-ghost" type="button">Clear Marks</button>
+              </div>
+            </div>
+
+            <div id="arenaHint" style="text-align:center; color:var(--text-muted); font-size:13px; pointer-events:none; margin:auto;">
+              Look anywhere on this screen — the blue circle tracks your pupils.<br />
+              Hold your gaze on the numbered circle (or press <strong>Spacebar</strong> anywhere) to simulate a touchscreen tap.
+            </div>
+
+            <button id="activeGazeTarget" class="gaze-target-btn" data-gaze-interactive="true" type="button" style="left:50%; top:50%;">
+              1
+            </button>
+
+            <div class="stage-meta-row" style="font-size:12px; color:var(--text-muted);">
+              <span>Tip: Press <strong>Space</strong> to instant-tap wherever your gaze circle points.</span>
+              <span id="blinkStateLabel" class="mono">Eyes Open</span>
+            </div>
+          </div>
+
+          <!-- Sub-View B: MacBook Touchscreen Control Surface -->
+          <div id="panelTouchControls" class="touchpad-grid hidden">
+            <div class="touch-card">
+              <h3>Quick Touch Toggles (Look &amp; Dwell or Press Space)</h3>
+              <div class="toggle-tiles">
+                <button class="gaze-tile" data-gaze-interactive="true" aria-pressed="true" type="button">
+                  <span class="gaze-tile-title">Wi-Fi</span>
+                  <span class="gaze-tile-sub">Connected</span>
+                </button>
+                <button class="gaze-tile" data-gaze-interactive="true" aria-pressed="false" type="button">
+                  <span class="gaze-tile-title">Do Not Disturb</span>
+                  <span class="gaze-tile-sub">Off</span>
+                </button>
+                <button class="gaze-tile" data-gaze-interactive="true" aria-pressed="true" type="button">
+                  <span class="gaze-tile-title">Keyboard Light</span>
+                  <span class="gaze-tile-sub">Auto</span>
+                </button>
+                <button class="gaze-tile" data-gaze-interactive="true" aria-pressed="false" type="button">
+                  <span class="gaze-tile-title">AirDrop</span>
+                  <span class="gaze-tile-sub">Contacts Only</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="touch-card">
+              <h3>Display &amp; Audio Touch Bars</h3>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;">
+                  <span>Screen Brightness</span>
+                  <span id="brightnessPctLabel" class="mono">67%</span>
+                </div>
+                <div id="brightnessBar" class="step-slider-row"></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;">
+                  <span>Speaker Volume</span>
+                  <span id="volumePctLabel" class="mono">50%</span>
+                </div>
+                <div id="volumeBar" class="step-slider-row"></div>
+              </div>
+            </div>
+
+            <div class="touch-card" style="grid-column: 1 / -1;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <h3 style="margin:0;">Now Playing — Gaze Media Deck</h3>
+                <span id="mediaTrackLabel" class="mono" style="font-size:12.5px; color:var(--text);">01 · Ambient Focus — Paused</span>
+              </div>
+              <div class="media-buttons">
+                <button id="mediaPrevBtn" class="media-btn" data-gaze-interactive="true" type="button">← Previous</button>
+                <button id="mediaPlayBtn" class="media-btn primary" data-gaze-interactive="true" type="button">Play</button>
+                <button id="mediaNextBtn" class="media-btn" data-gaze-interactive="true" type="button">Next →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Gaze Circle Pointer -->
+  <div id="gazeCursor" class="gaze-cursor hidden" aria-hidden="true">
+    <div class="gaze-cursor-ring"></div>
+    <svg class="gaze-dwell-svg" viewBox="0 0 52 52">
+      <circle id="gazeDwellArc" cx="26" cy="26" r="23" stroke-dasharray="144.5" stroke-dashoffset="144.5" />
+    </svg>
+    <div class="gaze-cursor-dot"></div>
+  </div>
+
+  <!-- Compact Toggleable Camera & Pupil PIP Monitor -->
+  <aside id="pipWidget" class="pip-widget hidden" aria-label="Live pupil and lighting monitor">
+    <div class="pip-header">
+      <span id="pipTitle">Pupil &amp; Light Monitor</span>
+      <button id="closePipBtn" class="btn btn-sm btn-ghost" type="button" style="padding:2px 6px;">✕</button>
+    </div>
+    <canvas id="pipCanvas" class="pip-canvas" width="320" height="240"></canvas>
+    <div class="pip-footer">
+      <div class="pip-metrics mono">
+        <span id="pipLuxText">Lux: —</span>
+        <span id="pipDriftText">Drift: 0%</span>
+      </div>
+      <div id="pipSimRow" class="pip-sim-row hidden"></div>
+    </div>
+  </aside>
+
+  <!-- Hidden Video & Offscreen Processing Canvas -->
+  <video id="webcamVideo" playsinline autoplay muted class="hidden"></video>
+  <canvas id="procCanvas" width="320" height="240" class="hidden"></canvas>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

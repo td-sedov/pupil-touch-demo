@@ -1,0 +1,1251 @@
+/* ==========================================================================
+   PupilTouch — MacBook Gaze-Touch Demo Stylesheet
+   Optical-precision aesthetic: clean ceramic light / neutral graphite dark
+   ========================================================================== */
+
+:root {
+  --bg: hsl(210, 18%, 97%);
+  --surface: hsl(0, 0%, 100%);
+  --surface-subtle: hsl(210, 16%, 94%);
+  --surface-elevated: hsl(0, 0%, 100%);
+  --border: hsl(214, 16%, 87%);
+  --border-strong: hsl(214, 15%, 76%);
+  --text: hsl(215, 25%, 14%);
+  --text-muted: hsl(215, 13%, 44%);
+  --text-faint: hsl(215, 11%, 58%);
+
+  --accent: hsl(208, 88%, 45%);
+  --accent-hover: hsl(208, 88%, 39%);
+  --accent-soft: hsla(208, 88%, 45%, 0.11);
+  --accent-fg: hsl(0, 0%, 100%);
+
+  --success: hsl(154, 62%, 36%);
+  --success-soft: hsla(154, 62%, 36%, 0.12);
+  --warning: hsl(34, 88%, 42%);
+  --warning-soft: hsla(34, 88%, 42%, 0.13);
+  --danger: hsl(356, 72%, 48%);
+  --danger-soft: hsla(356, 72%, 48%, 0.12);
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: hsl(216, 14%, 10%);
+    --surface: hsl(216, 13%, 14%);
+    --surface-subtle: hsl(216, 13%, 18%);
+    --surface-elevated: hsl(216, 12%, 17%);
+    --border: hsl(216, 11%, 23%);
+    --border-strong: hsl(216, 10%, 33%);
+    --text: hsl(210, 18%, 94%);
+    --text-muted: hsl(214, 11%, 66%);
+    --text-faint: hsl(214, 9%, 50%);
+
+    --accent: hsl(204, 92%, 58%);
+    --accent-hover: hsl(204, 92%, 65%);
+    --accent-soft: hsla(204, 92%, 58%, 0.16);
+    --accent-fg: hsl(216, 20%, 10%);
+
+    --success: hsl(154, 58%, 50%);
+    --success-soft: hsla(154, 58%, 50%, 0.15);
+    --warning: hsl(37, 90%, 56%);
+    --warning-soft: hsla(37, 90%, 56%, 0.16);
+    --danger: hsl(356, 78%, 62%);
+    --danger-soft: hsla(356, 78%, 62%, 0.16);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.48);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: hsl(216, 14%, 10%);
+  --surface: hsl(216, 13%, 14%);
+  --surface-subtle: hsl(216, 13%, 18%);
+  --surface-elevated: hsl(216, 12%, 17%);
+  --border: hsl(216, 11%, 23%);
+  --border-strong: hsl(216, 10%, 33%);
+  --text: hsl(210, 18%, 94%);
+  --text-muted: hsl(214, 11%, 66%);
+  --text-faint: hsl(214, 9%, 50%);
+
+  --accent: hsl(204, 92%, 58%);
+  --accent-hover: hsl(204, 92%, 65%);
+  --accent-soft: hsla(204, 92%, 58%, 0.16);
+  --accent-fg: hsl(216, 20%, 10%);
+
+  --success: hsl(154, 58%, 50%);
+  --success-soft: hsla(154, 58%, 50%, 0.15);
+  --warning: hsl(37, 90%, 56%);
+  --warning-soft: hsla(37, 90%, 56%, 0.16);
+  --danger: hsl(356, 78%, 62%);
+  --danger-soft: hsla(356, 78%, 62%, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.48);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Top Navigation Shell */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Stepper Tabs */
+.step-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.step-btn:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.step-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.step-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.step-num {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 650;
+  display: inline-grid;
+  place-items: center;
+}
+
+.step-btn.active .step-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.step-btn.done .step-num {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+
+/* Status Cluster */
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.status-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  flex-shrink: 0;
+}
+
+.status-chip[data-state="stable"] .status-dot { background: var(--success); }
+.status-chip[data-state="shifting"] .status-dot { background: var(--warning); }
+.status-chip[data-state="changed"] {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+}
+.status-chip[data-state="changed"] .status-dot { background: var(--danger); }
+
+/* Lighting Change Alert Banner */
+.lighting-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 20px;
+  background: var(--warning-soft);
+  border-bottom: 1px solid var(--warning);
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.lighting-banner-msg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+
+.lighting-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, transform 90ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  border-color: transparent;
+}
+
+/* Main Content Stage */
+.main-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ==========================================================================
+   Phase 1: Pre-Flight Sensor & Lighting Baseline View
+   ========================================================================== */
+.baseline-view {
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 20px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.view-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.view-header h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.view-header p {
+  margin: 0;
+  color: var(--text-muted);
+  max-width: 640px;
+}
+
+.reminder-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.reminder-strip strong {
+  color: var(--text);
+}
+
+.baseline-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .baseline-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 620;
+}
+
+.camera-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: hsl(216, 16%, 12%);
+  border: 1px solid var(--border);
+}
+
+.camera-stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.camera-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 12px;
+  color: hsl(210, 16%, 86%);
+}
+
+.camera-empty p {
+  margin: 0;
+  max-width: 340px;
+  font-size: 13px;
+  color: hsl(210, 12%, 70%);
+}
+
+.camera-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.nudge-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Sensor Readout List */
+.sensor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sensor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--surface-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.sensor-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.sensor-value {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.meter-block {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.meter-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.meter-track {
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  overflow: hidden;
+  position: relative;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transition: width 160ms ease, background 200ms ease;
+}
+
+.meter-center-mark {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--border-strong);
+}
+
+.advisory-box {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+}
+
+.advisory-box[data-tone="optimal"] {
+  background: var(--success-soft);
+  color: var(--text);
+}
+
+.advisory-box[data-tone="warn"] {
+  background: var(--warning-soft);
+  color: var(--text);
+}
+
+.baseline-action-bar {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.progress-bar-wrap {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 90ms linear;
+}
+
+/* Simulator lighting preset bar */
+.sim-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.preset-pill {
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.preset-pill.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Phase 2: Multi-Dot Calibration Stage
+   ========================================================================== */
+.calibration-view {
+  position: relative;
+  flex: 1;
+  min-height: calc(100vh - 58px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 20px;
+}
+
+.cal-hud {
+  position: relative;
+  z-index: 15;
+  width: min(500px, 92vw);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.cal-hud h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.cal-hud p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.cal-options {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.cal-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.cal-stat {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+}
+
+.cal-stat-val {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.cal-stat-lbl {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.cal-dot-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.cal-dot {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, opacity 180ms ease;
+}
+
+.cal-dot::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.cal-dot.done {
+  border-color: var(--success);
+  background: var(--success-soft);
+  opacity: 0.6;
+}
+
+.cal-dot.done::after {
+  background: var(--success);
+}
+
+.cal-dot.active {
+  width: 56px;
+  height: 56px;
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 8px var(--accent-soft);
+  z-index: 20;
+}
+
+.cal-dot.active::after {
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+}
+
+.cal-dot.capturing {
+  transform: translate(-50%, -50%) scale(0.92);
+}
+
+.cal-dot-ring {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.cal-dot-ring circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.cal-accuracy-canvas {
+  width: 100%;
+  height: 150px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  margin: 12px 0;
+  display: block;
+}
+
+/* ==========================================================================
+   Phase 3: Gaze-Touch Demo Screen
+   ========================================================================== */
+.demo-view {
+  position: relative;
+  flex: 1;
+  min-height: calc(100vh - 58px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.demo-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  z-index: 10;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.demo-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.demo-controls-right label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.demo-stage {
+  position: relative;
+  flex: 1;
+  padding: 24px 20px 36px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sub-view A: Pointing & Target Canvas */
+.pointer-canvas-stage {
+  position: relative;
+  flex: 1;
+  min-height: 460px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 20px;
+}
+
+.stage-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.stage-meta-row button {
+  pointer-events: auto;
+}
+
+.coord-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.coord-badge strong {
+  color: var(--text);
+}
+
+.gaze-target-btn {
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
+  z-index: 6;
+}
+
+.gaze-target-btn.gaze-hover {
+  transform: translate(-50%, -50%) scale(1.1);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.gaze-target-btn.hit {
+  border-color: var(--success);
+  background: var(--success);
+  color: #fff;
+  transform: translate(-50%, -50%) scale(0.85);
+}
+
+.touch-mark {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Sub-view B: MacBook Touch Control Surface */
+.touchpad-grid {
+  max-width: 980px;
+  width: 100%;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 760px) {
+  .touchpad-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.touch-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.touch-card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 620;
+  color: var(--text-muted);
+}
+
+.toggle-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.gaze-tile {
+  padding: 18px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: background 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+
+.gaze-tile.gaze-hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.gaze-tile[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.gaze-tile-title {
+  font-size: 14px;
+  font-weight: 620;
+}
+
+.gaze-tile-sub {
+  font-size: 12px;
+  opacity: 0.78;
+}
+
+.step-slider-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.slider-seg {
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 130ms ease, border-color 130ms ease;
+}
+
+.slider-seg.filled {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.slider-seg.gaze-hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.media-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 10px;
+}
+
+.media-btn {
+  padding: 16px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.media-btn.primary {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.media-btn.gaze-hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+/* ==========================================================================
+   Floating Gaze Circle Cursor & Touch Ripples
+   ========================================================================== */
+.gaze-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  pointer-events: none;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+  transition: opacity 160ms ease;
+}
+
+.gaze-cursor-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px solid var(--accent);
+  background: hsla(208, 88%, 45%, 0.12);
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.gaze-cursor.blinking .gaze-cursor-ring {
+  border-color: var(--warning);
+  transform: scale(0.75);
+}
+
+.gaze-cursor-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.gaze-dwell-svg {
+  position: absolute;
+  inset: -4px;
+  width: 52px;
+  height: 52px;
+  transform: rotate(-90deg);
+}
+
+.gaze-dwell-svg circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.gaze-trail-dot {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--accent);
+  pointer-events: none;
+  z-index: 9990;
+}
+
+.touch-ripple {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  border: 2.5px solid var(--accent);
+  pointer-events: none;
+  z-index: 9995;
+  animation: rippleExpand 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes rippleExpand {
+  0% { transform: scale(0.5); opacity: 0.95; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
+
+/* ==========================================================================
+   Floating Camera & Pupil PIP Monitor
+   ========================================================================== */
+.pip-widget {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 244px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 60;
+  overflow: hidden;
+}
+
+.pip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.pip-canvas {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: block;
+  background: hsl(216, 16%, 12%);
+}
+
+.pip-footer {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.pip-metrics {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pip-sim-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.pip-sim-btn {
+  padding: 3px 7px;
+  font-size: 10.5px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  cursor: pointer;
+}
+
+.pip-sim-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}

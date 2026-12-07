@@ -1,0 +1,14 @@
+{
+  "name": "pupil-touch-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Webcam pupil gaze tracking & lighting-aware touchscreen replacement demo for MacBooks on Cloudflare Workers",
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs",
+    "dev": "python3 -m http.server 8000 --directory public"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
