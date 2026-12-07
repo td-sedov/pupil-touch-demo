@@ -1,6 +1,6 @@
 # PupilTouch — MacBook Pupil Gaze & Lighting-Aware Touch Demo
 
-Live Demo (Cloudflare Workers): **https://pupil-touch-demo.td-sedov.workers.dev**
+Live Demo (Cloudflare Pages): **https://pupil-touch-demo.pages.dev**
 
 A zero-dependency web application that explores replacing (or augmenting) a touchscreen on MacBooks using real-time webcam pupil tracking, a mandatory room-lighting baseline before every session, continuous ambient light drift monitoring, and multi-dot gaze calibration.
 
